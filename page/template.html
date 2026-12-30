@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can AI stay honest about what it doesn't know?</title>
+<meta name="description" content="Testing label-free repairs for conformal prediction on three CLIP models and four versions of ImageNet.">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" integrity="sha384-pPi0zxBAoDu6+JXW/C68UZLvBUUtU+7zonhif43rqj7pxsGyqyqzcian2Rj37Rss" crossorigin="anonymous"></script>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #191919);
+  --ink: light-dark(#191919, #efefef);
+  --muted: light-dark(#666666, #9c9c9c);
+  --line: light-dark(#e2e2e2, #3a3a3a);
+  --quiet: light-dark(#c9c9c9, #565656);
+  --band: light-dark(#e9f1fb, #1d2f45);
+  --blue: light-dark(#257de0, #338ced);
+  --orange: light-dark(#f47230, #e76624);
+  --green: light-dark(#24ac5a, #2fae62);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 56px 20px 72px; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0 0 14px; max-width: 66ch; }
+a { color: var(--blue); }
+section { margin-top: 60px; }
+.muted { color: var(--muted); font-size: 0.92rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 6px; }
+.controls label { color: var(--muted); font-size: 0.92rem; }
+select { max-width: calc(100% - 6px); font: inherit; font-size: 1rem; color: var(--ink); background: var(--page); border: 1px solid var(--quiet); border-radius: 6px; padding: 7px 10px; margin-left: 6px; }
+.answer { font-size: 1.1rem; min-height: 3.2em; margin-top: 14px; }
+.chart { width: 100%; height: 400px; }
+#filtering { height: 330px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; margin: 12px 0; }
+th, td { text-align: right; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { color: var(--muted); font-weight: 500; }
+summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Can AI stay honest about what it doesn't know?</h1>
+<p>Conformal prediction makes an image classifier give a <b>set</b> of possible answers, sized so that the
+right one is in it 90% of the time. When the images change, that promise breaks. The usual repair needs
+newly labelled images. I tested repairs that need none.</p>
+<p class="muted">Research by Daud Sulaimon. <a href="https://github.com/daud-sulaimon/ConformalLab">Code, data and methods on GitHub</a>.</p>
+
+<section>
+<h2>Try the repairs</h2>
+<p>Choose a model and a set of images. A good repair lands inside the shaded band: 88% to 92% of the
+time, the right answer is in the set.</p>
+<div class="controls">
+<label>Model<select id="model"></select></label>
+<label>Images<select id="dataset"></select></label>
+</div>
+<p class="answer" id="answer" aria-live="polite"></p>
+<div class="chart" id="strategies" role="img" aria-label="Coverage of each repair. The same figures are in the table below."></div>
+<details><summary>Show as a table</summary><div class="scroll" id="strategies-table"></div></details>
+<p class="muted">Blue needs no labels, grey needs new ones. Each point averages 20 random splits, and its line shows one standard deviation either side.
+To pass, a repair must also be steady: a standard deviation of 3 points or less.</p>
+</section>
+
+<section>
+<h2>Keeping only confident predictions can backfire</h2>
+<p>One label-free repair treats the model's own answers as if they were right. A common tip is to keep
+only the ones it is confident about. That helps two ways of scoring answers, APS and RAPS, and hurts
+the third, LAC. The direction was the same in all 108 comparisons.</p>
+<div class="controls">
+<label>Keep predictions above<select id="confidence"><option value="0.5">50% confidence</option><option value="0.7">70% confidence</option><option value="0.9" selected>90% confidence</option></select></label>
+</div>
+<div class="chart" id="filtering" role="img" aria-label="Change in coverage from filtering, by scoring method and image set."></div>
+<p class="muted">Compared with using the same number of images picked at random. This follows the model chosen
+above. Even with this help, coverage on ImageNet-A never got past 86%.</p>
+</section>
+
+<section>
+<h2>What this means</h2>
+<p><b>There is no free repair here that works everywhere.</b> Using the model's own uncertainty (entropy
+scaling) came closest. It brought the smallest model from 70% to 91% on the hardest images. But the
+same setting overshot on the two larger models, and on easier images.</p>
+<p>Overshooting has a cost: the sets get longer, and a list of 40 possible answers is honest but not very
+helpful.</p>
+</section>
+
+<section class="muted">
+<p>Limits: 1,000 images per set, CLIP models only, and photos in the style of ImageNet. Meeting the band
+is a practical test, not a formal guarantee.</p>
+<p>This began as an MSc dissertation at UWE Bristol and was corrected afterwards.
+<a href="https://github.com/daud-sulaimon/ConformalLab/blob/main/docs/corrections.md">See what changed</a>.</p>
+</section>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const strategiesChart = echarts.init($("strategies"), null, { renderer: "svg" });
+const filteringChart = echarts.init($("filtering"), null, { renderer: "svg" });
+const percent = (value, digits = 0) => `${(value * 100).toFixed(digits)}%`;
+
+// Resolve a CSS colour variable for the current light or dark theme.
+function color(name) {
+  const probe = document.createElement("i");
+  probe.style.color = `var(--${name})`;
+  document.body.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
+const axis = (extra) => ({
+  axisTick: { show: false },
+  axisLine: { show: false },
+  axisLabel: { color: color("muted"), fontSize: 13 },
+  splitLine: { lineStyle: { color: color("line") } },
+  nameTextStyle: { color: color("muted"), fontSize: 13 },
+  ...extra,
+});
+const names = (values) => axis({
+  type: "category", data: values, inverse: true, splitLine: { show: false },
+  axisLabel: { color: color("ink"), fontSize: 13 },
+});
+const tooltip = () => ({
+  backgroundColor: color("page"), borderColor: color("quiet"), textStyle: { color: color("ink") }, confine: true,
+});
+const base = () => ({ animation: false, textStyle: { fontFamily: "system-ui, sans-serif" } });
+
+function drawStrategies() {
+  const { accuracy, strategies } = data.results[$("model").value][$("dataset").value];
+  const rows = data.strategies.map(({ id, name, free }) => ({ name, free, ...strategies[id] }));
+  const low = Math.min(...rows.map((row) => row.coverage - row.sd));
+
+  strategiesChart.setOption({
+    ...base(),
+    grid: { left: 14, right: 18, top: 28, bottom: 26, containLabel: true },
+    tooltip: { ...tooltip(), formatter: ({ dataIndex }) => {
+      const row = rows[dataIndex];
+      return `${row.name}<br><b>${percent(row.coverage, 1)}</b> coverage<br>${row.set_size.toFixed(1)} answers per set`;
+    } },
+    xAxis: axis({ type: "value", min: Math.floor(low * 10) * 10, max: 100, position: "bottom",
+      axisLabel: { color: color("muted"), fontSize: 13, formatter: "{value}%" } }),
+    yAxis: names(rows.map((row) => row.name)),
+    series: [{
+      type: "custom",
+      silent: true,
+      data: rows.map((row, index) => [(row.coverage - row.sd) * 100, (row.coverage + row.sd) * 100, index]),
+      renderItem: (params, api) => {
+        const [x1, y] = api.coord([api.value(0), api.value(2)]);
+        const [x2] = api.coord([Math.min(100, api.value(1)), api.value(2)]);
+        return { type: "line", shape: { x1, x2, y1: y, y2: y }, style: { stroke: color("quiet"), lineWidth: 2 } };
+      },
+    }, {
+      type: "scatter",
+      symbolSize: 13,
+      data: rows.map((row, index) => ({
+        value: [row.coverage * 100, index],
+        itemStyle: { color: color(row.free ? "blue" : "muted"), opacity: 1 },
+      })),
+      z: 5,
+      markArea: {
+        silent: true,
+        itemStyle: { color: color("band") },
+        label: { color: color("muted"), fontSize: 13, position: "top" },
+        data: [[{ name: "target", xAxis: 88 }, { xAxis: 92 }]],
+      },
+    }],
+  }, true);
+
+  const table = document.createElement("table");
+  const addRow = (tag, cells) => {
+    const line = table.insertRow();
+    cells.forEach((cell) => line.appendChild(Object.assign(document.createElement(tag), { textContent: cell })));
+  };
+  addRow("th", ["Repair", "Coverage", "SD", "Answers per set", "Passes"]);
+  rows.forEach((row) => addRow("td", [row.name, percent(row.coverage, 1), (row.sd * 100).toFixed(1),
+    row.set_size.toFixed(1), row.passes ? "yes" : "no"]));
+  $("strategies-table").replaceChildren(table);
+
+  const [doNothing, ...repairs] = rows;
+  const passing = repairs.filter((row) => row.free && row.passes);
+  const start = `With no repair, the right answer is in the set ${percent(doNothing.coverage, 1)} of the time. `;
+  const middle = `The model's single best guess is right ${percent(accuracy, 1)} of the time. `;
+  let end = "None of the label-free repairs passes.";
+  if (doNothing.passes) end = "It already passes, so it needs no repair.";
+  else if (passing.length) end = passing.map((row) => `${row.name} passes, with ${row.set_size.toFixed(0)} answers per set.`).join(" ");
+  $("answer").textContent = start + middle + end;
+}
+
+function drawFiltering() {
+  const level = Number($("confidence").value);
+  const results = data.results[$("model").value];
+  const datasets = Object.keys(data.datasets);
+  filteringChart.setOption({
+    ...base(),
+    grid: { left: 14, right: 18, top: 40, bottom: 44, containLabel: true },
+    legend: { top: 0, right: 0, itemWidth: 14, itemHeight: 14, textStyle: { color: color("ink"), fontSize: 14 } },
+    tooltip: { ...tooltip(), valueFormatter: (value) => `${value > 0 ? "+" : ""}${value.toFixed(1)} points` },
+    xAxis: axis({ type: "value", min: -10, max: 30, name: "Change in coverage (percentage points)",
+      nameLocation: "middle", nameGap: 28 }),
+    yAxis: names(datasets.map((id) => data.datasets[id])),
+    series: [["lac", "LAC", "blue"], ["aps", "APS", "orange"], ["raps", "RAPS", "green"]].map(([id, name, tone]) => ({
+      name,
+      type: "bar",
+      barGap: "15%",
+      barCategoryGap: "30%",
+      itemStyle: { color: color(tone) },
+      data: datasets.map((dataset) =>
+        results[dataset].filtering.find((row) => row.score === id && row.confidence === level).change * 100),
+    })),
+  }, true);
+}
+
+const draw = () => { drawStrategies(); drawFiltering(); };
+Object.entries(data.models).forEach(([id, name]) => $("model").add(new Option(`CLIP ${name}`, id)));
+Object.entries(data.datasets).forEach(([id, name]) => $("dataset").add(new Option(data.descriptions[id], id)));
+$("dataset").value = "imagenet_a";
+$("model").addEventListener("change", draw);
+$("dataset").addEventListener("change", drawStrategies);
+$("confidence").addEventListener("change", drawFiltering);
+addEventListener("resize", () => { strategiesChart.resize(); filteringChart.resize(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

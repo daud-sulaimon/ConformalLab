@@ -11,6 +11,8 @@ needs freshly labelled images, which are often not available.
 This project tests repairs that need **no labels**, using three CLIP models on four versions of
 ImageNet, from ordinary photos to ones chosen to fool classifiers.
 
+**[Explore the results](https://daud-sulaimon.github.io/ConformalLab/)**
+
 ![Effect of keeping only confident predictions](docs/images/filtering.png)
 
 ## What I found
@@ -48,6 +50,7 @@ pip install -e .
 conformallab compare                                       # every strategy on ImageNet-A
 conformallab compare --model vit-l-14 --dataset imagenet_r
 conformallab reproduce                                     # rerun every experiment
+python scripts/build_page.py                               # rebuild the results page
 ```
 
 ```
