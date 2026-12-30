@@ -1,44 +1,8 @@
-# Python Runtime & Compiled Bytecode
 __pycache__/
-*.pyc
-*.pyo
-
-# Virtual Environments & Local Secrets
-.venv/
-venv/
-
-.env
-
-# Editor, OS & Notebook Caches
-.ipynb_checkpoints/
-
-.DS_Store
-
-.idea/
-.vscode/
-
-# Build Artifacts & Large Output Logs
-logs/*.log
-
-results/*/embeddings/
-/embeddings/
-
 *.egg-info/
-
+.venv/
+.pytest_cache/
+.ruff_cache/
 build/
 dist/
-
-
-# Model weights & checkpoints 
-*.pt
-*.pth
-*.safetensors
-*.bin
-*.onnx
-
-# Test & coverage caches
-.pytest_cache/
-.coverage
-
-# Raw datasets
-/data/
+.env

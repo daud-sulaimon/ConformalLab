@@ -1,0 +1,29 @@
+# Rebuilds one dataset's embeddings from the original images and compares them with the saved ones.
+name: Check embeddings
+
+on:
+  push:
+    branches: [main, v2]
+    paths:
+      - src/conformallab/extract.py
+      - src/conformallab/classes.json
+      - embeddings/**
+      - .github/workflows/check-embeddings.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagenet-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: |
+          uv venv --python 3.11
+          uv pip install -r embeddings/versions.txt
+          uv pip install --no-deps -e .
+      - run: .venv/bin/pytest tests/test_extract.py
+      - run: .venv/bin/conformallab extract --model vit-b-32 --dataset imagenet_a
