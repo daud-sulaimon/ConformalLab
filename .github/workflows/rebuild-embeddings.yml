@@ -1,0 +1,38 @@
+name: Rebuild embeddings
+
+on:
+  push:
+    branches: [rebuild-embeddings]
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the package versions available when the experiments ran
+        run: |
+          uv venv --python 3.11
+          uv pip install --exclude-newer 2026-08-20 -r requirements.txt
+          mkdir -p embeddings
+          uv pip freeze | tee embeddings/versions.txt
+      - name: Rebuild ImageNet-V2, ImageNet-R and ImageNet-A
+        run: >
+          .venv/bin/python scripts/rebuild_embeddings.py --all-models
+          --datasets imagenet_v2 imagenet_r imagenet_a
+      - name: Rebuild ImageNet and compare with the saved results
+        if: always()
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE }}
+        run: .venv/bin/python scripts/rebuild_embeddings.py --all-models --datasets imagenet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: embeddings
+          path: embeddings
