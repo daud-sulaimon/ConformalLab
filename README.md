@@ -1,4 +1,4 @@
-# ConformalLab
+# ConformalLab: Can AI tell when it's unsure?
 
 [![CI](https://github.com/daud-sulaimon/ConformalLab/actions/workflows/ci.yml/badge.svg)](https://github.com/daud-sulaimon/ConformalLab/actions/workflows/ci.yml)
 
@@ -12,8 +12,8 @@ This project tests repairs that need **no labels**, using three CLIP models on f
 ImageNet, from ordinary photos to ones chosen to fool classifiers.
 
 **[Explore the results](https://daud-sulaimon.github.io/ConformalLab/)** ·
-**[Read the paper](docs/paper.pdf)** (4 pages) ·
-**[Read the dissertation](docs/dissertation.pdf)** (26 pages)
+**[Read the paper](https://daud-sulaimon.github.io/ConformalLab/paper.pdf)** (4 pages) ·
+**[Read the dissertation](https://daud-sulaimon.github.io/ConformalLab/dissertation.pdf)** (26 pages)
 
 ![Effect of keeping only confident predictions](docs/images/filtering.png)
 
@@ -41,7 +41,7 @@ likely answer down. When the "label" is the model's own top answer with probabil
 1 − *p* and APS's grows with *p*. Keeping only confident predictions therefore pushes the two thresholds
 in opposite directions.
 
-[The paper](docs/paper.pdf) proves this, and shows that APS and RAPS have a ceiling that no filter can
+[The paper](https://daud-sulaimon.github.io/ConformalLab/paper.pdf) proves this, and shows that APS and RAPS have a ceiling that no filter can
 pass.
 
 ## Try it
@@ -106,7 +106,7 @@ sets = classifier.predict(new_probs)  # one row per image, True where a class is
 ## Background
 
 This began as my MSc dissertation at UWE Bristol, *Target-Free Conformal Adaptation for Zero-Shot
-Vision-Language Models Under Distribution Shift* ([revised version](docs/dissertation.pdf)). After it was marked I corrected two problems and added
+Vision-Language Models Under Distribution Shift* ([revised version](https://daud-sulaimon.github.io/ConformalLab/dissertation.pdf)). After it was marked I corrected two problems and added
 the two larger models. [What changed and why](docs/corrections.md) lists every difference. The
 [original code](https://github.com/daud-sulaimon/ConformalLab/tree/51972f98354fb933c4e535053173af40a48d6183)
 is still in the history.
