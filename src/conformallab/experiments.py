@@ -70,22 +70,35 @@ def filtering(data: Dataset, rules: Rules = CORRECTED) -> list[dict]:
 
     Filtering also shrinks the calibration set. To separate the two effects, each result is compared
     with the same number of images picked at random.
+
+    APS and RAPS also get a ceiling. A predicted label scores u * p, which is never above u, so the
+    threshold cannot beat the one from u alone. That is what a fully confident model would give.
     """
 
-    def run(score: str, draw: int, rows, labels, test) -> tuple[float, float]:
-        classifier = ConformalClassifier(
+    def new_classifier(score: str, draw: int) -> ConformalClassifier:
+        return ConformalClassifier(
             score,
             ALPHA,
             keep_top_class=rules.keep_top_class or score != "lac",
             seed=SEED + draw,
             threshold_rule=rules.threshold_rule,
         )
-        return measure(classifier.calibrate(data.ranked[rows], labels[rows]), data, test)
+
+    def run(score: str, draw: int, rows, labels, test) -> tuple[float, float]:
+        classifier = new_classifier(score, draw).calibrate(data.ranked[rows], labels[rows])
+        return measure(classifier, data, test)
+
+    def ceiling(score: str, draw: int, size: int, test) -> tuple[float, float]:
+        classifier = new_classifier(score, draw)
+        classifier.threshold = rules.threshold_rule(classifier._draw(size), ALPHA)
+        return measure(classifier, data, test)
 
     results = []
     for score in SCORES:
         for level in CONFIDENCE_LEVELS:
             runs = {"pseudo": [], "true": [], "random_pseudo": [], "random_true": []}
+            if score != "lac":
+                runs["ceiling"] = []
             kept_sizes = []
             for draw, pool, test in splits(len(data.labels)):
                 kept = pool[data.confidence[pool] >= level]
@@ -93,6 +106,8 @@ def filtering(data: Dataset, rules: Rules = CORRECTED) -> list[dict]:
                 if len(kept) >= 5:
                     runs["pseudo"].append(run(score, draw, kept, data.predicted, test))
                     runs["true"].append(run(score, draw, kept, data.labels, test))
+                    if score != "lac":
+                        runs["ceiling"].append(ceiling(score, draw, len(kept), test))
             size = round(np.mean(kept_sizes))
             for draw, pool, test in splits(len(data.labels)):
                 picker = np.random.default_rng(SEED + draw + 900_000)

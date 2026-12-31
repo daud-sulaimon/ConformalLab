@@ -81,3 +81,14 @@ def test_the_dissertations_deterministic_scores_are_reproduced(vit_b_32):
             if row["dataset"] == name and not row["randomize"]:
                 result = fresh[row["method"]]["deterministic"]
                 assert result["coverage"] == pytest.approx(row["coverage"], abs=SMALL)
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_what_filtering_can_and_cannot_do(model):
+    for dataset in read(f"{model}.json").values():
+        for result in dataset["filtering"]:
+            if result["score"] != "lac":
+                assert result["pseudo"]["coverage"] <= result["ceiling"]["coverage"]
+            elif result["confidence"] >= 0.5:
+                # Only the top class is left, so this is the model's accuracy.
+                assert result["pseudo"]["set_size"] == 1
